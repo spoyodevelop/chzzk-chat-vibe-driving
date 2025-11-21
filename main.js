@@ -3,6 +3,7 @@ import { ChzzkClient, donationTypeName } from "chzzk";
 import { config, updateConfig } from "./config.js";
 import { EventCollector } from "./eventCollector.js";
 import { EventSummarizer } from "./summarizer.js";
+import { TextToSpeech } from "./tts.js";
 
 // ========================================
 // 초기 설정
@@ -25,6 +26,7 @@ const options = {
 const client = new ChzzkClient(options);
 const eventCollector = new EventCollector();
 const summarizer = new EventSummarizer();
+const tts = new TextToSpeech(config.ttsEnabled, config.ttsVoice);
 
 // 채팅 인스턴스 생성
 // 나중에 env로 뽑으면 좋을듯?
@@ -57,6 +59,11 @@ function startSummarizer() {
         console.log(`\n[Summarizer] ${eventData.count}개 이벤트 요약 중...`);
         const summary = await summarizer.summarize(eventData);
         EventSummarizer.printSummary(summary, eventData);
+
+        // TTS로 요약 내용 읽기
+        if (config.ttsEnabled && summary) {
+          await tts.speak(summary, { speed: config.ttsSpeed });
+        }
       } catch (error) {
         console.error("[Summarizer] 요약 실패:", error.message);
       }
@@ -166,6 +173,9 @@ chzzkChat.on("notice", (notice) => {
 // 프로세스 종료 시 정리 작업
 process.on("SIGINT", async () => {
   console.log("\n\n[System] 종료 중...");
+
+  // TTS 중지
+  tts.stop();
 
   // 남은 이벤트 마지막 요약
   const eventData = eventCollector.flush();

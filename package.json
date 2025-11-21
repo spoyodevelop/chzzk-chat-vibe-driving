@@ -12,7 +12,8 @@
   "dependencies": {
     "@google/generative-ai": "^0.21.0",
     "chzzk": "^1.10.4",
-    "dotenv": "^17.2.3"
+    "dotenv": "^17.2.3",
+    "say": "^0.16.0"
   },
   "type": "module"
 }
